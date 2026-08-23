@@ -32,9 +32,9 @@ export type Product = {
 };
 
 const adultSizes = ["S", "M", "L", "XL", "2XL"];
-export const FAN_PRICE = 35;
-export const PLAYER_PRICE = 55;
-export const RETRO_PRICE = 45;
+export const FAN_PRICE = 45;
+export const PLAYER_PRICE = 65;
+export const RETRO_PRICE = 55;
 
 const clubPrice = FAN_PRICE;
 const nationalPrice = FAN_PRICE;

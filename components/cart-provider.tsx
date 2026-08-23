@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { trackCommerceEvent } from "@/lib/analytics";
+import { calculateBogoPromotion } from "@/lib/promotions";
 
 export type CartItem = {
   cartId: string;
@@ -24,6 +25,8 @@ export type CartItem = {
 type CartContextValue = {
   items: CartItem[];
   count: number;
+  merchandiseSubtotalCents: number;
+  discountCents: number;
   subtotalCents: number;
   isOpen: boolean;
   setIsOpen: (value: boolean) => void;
@@ -34,7 +37,7 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const storageKey = "mercado-futbol-cart-v4";
+const storageKey = "mercado-futbol-cart-v5-bogo";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -81,10 +84,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => setItems([]), []);
   const count = items.reduce((total, item) => total + item.quantity, 0);
-  const subtotalCents = items.reduce((total, item) => total + item.priceCents * item.quantity, 0);
+  const promotion = useMemo(() => calculateBogoPromotion(items.map((item) => ({
+    unitAmount: item.priceCents,
+    quantity: item.quantity,
+  }))), [items]);
+  const merchandiseSubtotalCents = promotion.merchandiseSubtotalCents;
+  const discountCents = promotion.discountCents;
+  const subtotalCents = promotion.promotionSubtotalCents;
   const value = useMemo(() => ({
     items,
     count,
+    merchandiseSubtotalCents,
+    discountCents,
     subtotalCents,
     isOpen,
     setIsOpen,
@@ -92,7 +103,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     removeItem,
     updateQuantity,
     clearCart,
-  }), [items, count, subtotalCents, isOpen, addItem, removeItem, updateQuantity, clearCart]);
+  }), [items, count, merchandiseSubtotalCents, discountCents, subtotalCents, isOpen, addItem, removeItem, updateQuantity, clearCart]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

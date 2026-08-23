@@ -1,7 +1,9 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
+import type Stripe from "stripe";
 import { NextResponse } from "next/server";
 import { attachStripeSession, createPendingOrder, deletePendingOrder, type OrderLine } from "@/lib/db";
 import { getProductById, itemPriceCents } from "@/lib/catalog";
+import { BOGO_PROMOTION_NAME, calculateBogoPromotion } from "@/lib/promotions";
 import { getStripe } from "@/lib/stripe";
 
 type CheckoutItemInput = {
@@ -17,6 +19,47 @@ const emailPattern = /^\S+@\S+\.\S+$/;
 
 function newOrderNumber() {
   return `MF-${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`;
+}
+
+function buildCheckoutLineItems(items: OrderLine[], freeQuantities: number[]) {
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
+
+  items.forEach((item, index) => {
+    const freeQuantity = freeQuantities[index] ?? 0;
+    const paidQuantity = item.quantity - freeQuantity;
+    const description = `${item.version} · Size ${item.size}${item.playerName || item.number ? ` · #${item.number || "—"} ${item.playerName}` : ""}`;
+    const productData = {
+      name: `${item.club} — ${item.name}`,
+      description,
+      metadata: { product_id: item.id },
+    };
+
+    if (paidQuantity > 0) {
+      lineItems.push({
+        quantity: paidQuantity,
+        price_data: {
+          currency: "usd",
+          unit_amount: item.unitAmount,
+          product_data: productData,
+        },
+      });
+    }
+    if (freeQuantity > 0) {
+      lineItems.push({
+        quantity: freeQuantity,
+        price_data: {
+          currency: "usd",
+          unit_amount: 0,
+          product_data: {
+            ...productData,
+            name: `${productData.name} — BOGO FREE`,
+          },
+        },
+      });
+    }
+  });
+
+  return lineItems;
 }
 
 export async function POST(request: Request) {
@@ -52,7 +95,8 @@ export async function POST(request: Request) {
       };
     });
 
-    const subtotalCents = items.reduce((total, item) => total + item.unitAmount * item.quantity, 0);
+    const promotion = calculateBogoPromotion(items);
+    const subtotalCents = promotion.promotionSubtotalCents;
     const shippingCents = subtotalCents >= 10000 ? 0 : 899;
     const orderNumber = newOrderNumber();
     const orderId = crypto.randomUUID();
@@ -69,21 +113,11 @@ export async function POST(request: Request) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin;
     try {
       const session = await getStripe().checkout.sessions.create({
+        integration_identifier: "mercado_futbol_bogo_qxmtvprk",
         mode: "payment",
         customer_email: email,
         client_reference_id: userId ?? undefined,
-        line_items: items.map((item) => ({
-          quantity: item.quantity,
-          price_data: {
-            currency: "usd",
-            unit_amount: item.unitAmount,
-            product_data: {
-              name: `${item.club} — ${item.name}`,
-              description: `${item.version} · Size ${item.size}${item.playerName || item.number ? ` · #${item.number || "—"} ${item.playerName}` : ""}`,
-              metadata: { product_id: item.id },
-            },
-          },
-        })),
+        line_items: buildCheckoutLineItems(items, promotion.freeQuantities),
         phone_number_collection: { enabled: true },
         shipping_address_collection: { allowed_countries: ["US"] },
         shipping_options: [{
@@ -97,7 +131,11 @@ export async function POST(request: Request) {
             },
           },
         }],
-        metadata: { order_number: orderNumber },
+        metadata: {
+          order_number: orderNumber,
+          promotion: BOGO_PROMOTION_NAME,
+          promotion_discount_cents: String(promotion.discountCents),
+        },
         success_url: `${appUrl}/order-success?order=${encodeURIComponent(orderNumber)}&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${appUrl}/cart?checkout=cancelled`,
       });

@@ -25,9 +25,9 @@ test("jersey images are local assets", () => {
 
 test("Fan, Player, and Retro prices are correct", () => {
   assert.match(source, /version === "Player"/);
-  assert.match(source, /FAN_PRICE = 35/);
-  assert.match(source, /PLAYER_PRICE = 55/);
-  assert.match(source, /RETRO_PRICE = 45/);
+  assert.match(source, /FAN_PRICE = 45/);
+  assert.match(source, /PLAYER_PRICE = 65/);
+  assert.match(source, /RETRO_PRICE = 55/);
 });
 
 test("club and country kit posts are grouped into selectable families", () => {

@@ -16,7 +16,18 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="announcement">FREE U.S. SHIPPING ON $100+ <span>•</span> FAN &amp; PLAYER VERSIONS <span>•</span> CUSTOM NAME + NUMBER</div>
+      <div className="sale-marquee" role="region" aria-label="Buy one, get one free promotion">
+        <div className="sale-marquee-track" aria-hidden="true">
+          {[0, 1].map((group) => (
+            <div className="sale-marquee-group" key={group}>
+              <span>BUY 1, GET 1 FREE</span><b>NO CODE NEEDED</b>
+              <span>MIX ANY 2 JERSEYS</span><b>LOWER-PRICED JERSEY IS FREE</b>
+              <span>BUY 1, GET 1 FREE</span><b>APPLIED IN YOUR BAG</b>
+            </div>
+          ))}
+        </div>
+        <span className="sr-only">Buy one jersey and get the lower-priced second jersey free. The discount is automatic.</span>
+      </div>
       <header className="site-header">
         <button className="mobile-menu" type="button" onClick={() => setMenuOpen((value) => !value)} aria-expanded={menuOpen} aria-label="Open navigation">☰</button>
         <Link className="brand" href="/">

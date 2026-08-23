@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getProductVariants, type Product } from "@/lib/catalog";
+import { getProductVariants, itemPriceCents, type Product } from "@/lib/catalog";
 import { ProductVisual } from "@/components/product-visual";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
@@ -17,6 +17,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           <div className="card-kit-options" aria-label="Available kits">
             {variants.map((variant) => <small key={variant.id}>{variant.kit}</small>)}
           </div>
+          <div className="price-row"><strong>From ${(itemPriceCents(product, "Fan") / 100).toFixed(2)}</strong><span>BOGO FREE</span></div>
         </div>
       </Link>
     </article>

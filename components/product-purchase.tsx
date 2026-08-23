@@ -71,6 +71,7 @@ export function ProductPurchase({ product, variants }: { product: Product; varia
       </div>
       <div className="purchase-panel">
       <div className="purchase-heading">
+        <span className="product-promo-pill">BUY 1, GET 1 FREE · AUTOMATIC</span>
         <p>{selectedProduct.league} · {selectedProduct.season}</p>
         <h1>{selectedProduct.club} Jerseys</h1>
         <span>{selectedProduct.kit} · {version}</span>
@@ -93,8 +94,8 @@ export function ProductPurchase({ product, variants }: { product: Product; varia
       <fieldset>
         <legend>Fit</legend>
         <div className="option-grid two">
-          <button className={version === "Fan" ? "selected" : ""} type="button" onClick={() => setVersion("Fan")}><b>Fan $35</b><span>Relaxed everyday fit</span></button>
-          <button className={version === "Player" ? "selected" : ""} type="button" onClick={() => setVersion("Player")}><b>Player $55</b><span>Athletic match fit</span></button>
+          <button className={version === "Fan" ? "selected" : ""} type="button" onClick={() => setVersion("Fan")}><b>Fan ${(itemPriceCents(selectedProduct, "Fan") / 100).toFixed(0)}</b><span>Relaxed everyday fit</span></button>
+          <button className={version === "Player" ? "selected" : ""} type="button" onClick={() => setVersion("Player")}><b>Player ${(itemPriceCents(selectedProduct, "Player") / 100).toFixed(0)}</b><span>Athletic match fit</span></button>
         </div>
       </fieldset>
       <fieldset>
@@ -122,6 +123,7 @@ export function ProductPurchase({ product, variants }: { product: Product; varia
         </select>
       </label>
       <button className="add-to-bag" type="button" onClick={addToBag}>Add to bag — ${((priceCents * quantity) / 100).toFixed(2)}</button>
+      <p className="bogo-helper">Add any 2 jerseys. The lower-priced jersey becomes free automatically at checkout.</p>
       <div className="purchase-benefits"><span>✓ Secure Stripe checkout</span><span>✓ Free U.S. shipping on $100+</span><span>✓ Order tracking in your account</span></div>
       <div className="product-accordions">
         <details open>

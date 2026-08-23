@@ -1,0 +1,15 @@
+MERCADO FUTBOL — BUY 1, GET 1 FREE UPDATE
+
+1. Open https://github.com/aypacharrito/mercadofutbol
+2. Upload the folders and files from this ZIP into the repository root.
+3. Choose "Commit directly to the main branch."
+4. Vercel will deploy the update automatically.
+
+The included files:
+- Raise Fan jerseys from $35 to $45.
+- Raise Player jerseys from $55 to $65.
+- Raise Retro jerseys from $45 to $55.
+- Add an animated red-and-white Buy 1, Get 1 Free banner.
+- Apply the BOGO discount automatically in the bag and Stripe Checkout.
+- Make the lower-priced jersey free for every pair.
+- Recalculate all prices securely on the server.

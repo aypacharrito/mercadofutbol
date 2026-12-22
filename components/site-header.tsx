@@ -1,16 +1,16 @@
 "use client";
 
-import { UserButton, useUser } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { AccountButton, useAccount } from "@/components/account-provider";
 import { collectionDefinitions } from "@/lib/collections";
 import { useCart } from "@/components/cart-provider";
 
 export function SiteHeader() {
   const { count, setIsOpen } = useCart();
-  const { isSignedIn } = useUser();
+  const { isSignedIn } = useAccount();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -41,7 +41,7 @@ export function SiteHeader() {
         </form>
         <div className="header-actions">
           {isSignedIn ? <Link href="/account">My Orders</Link> : <Link href="/sign-in">Sign In</Link>}
-          {isSignedIn ? <UserButton /> : null}
+          <AccountButton />
           <button type="button" onClick={() => setIsOpen(true)} aria-label={`Open bag with ${count} items`}>Bag <span>{count}</span></button>
         </div>
       </header>

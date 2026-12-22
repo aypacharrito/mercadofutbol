@@ -1,10 +1,10 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
 import type Stripe from "stripe";
 import { NextResponse } from "next/server";
 import { attachStripeSession, createPendingOrder, deletePendingOrder, type OrderLine } from "@/lib/db";
 import { getProductById, itemPriceCents } from "@/lib/catalog";
 import { BOGO_PROMOTION_NAME, calculateBogoPromotion } from "@/lib/promotions";
 import { getStripe } from "@/lib/stripe";
+import { getViewer } from "@/lib/viewer";
 
 type CheckoutItemInput = {
   id?: string;
@@ -64,14 +64,12 @@ function buildCheckoutLineItems(items: OrderLine[], freeQuantities: number[]) {
 
 export async function POST(request: Request) {
   try {
-    const [{ userId }, user, body] = await Promise.all([
-      auth(),
-      currentUser(),
+    const [viewer, body] = await Promise.all([
+      getViewer(),
       request.json() as Promise<{ email?: string; items?: CheckoutItemInput[] }>,
     ]);
 
-    const accountEmail = user?.primaryEmailAddress?.emailAddress;
-    const email = (accountEmail ?? body.email ?? "").trim().toLowerCase();
+    const email = (viewer?.email ?? body.email ?? "").trim().toLowerCase();
     if (!emailPattern.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 12) {
       return NextResponse.json({ error: "Your bag is empty or contains too many line items." }, { status: 400 });
@@ -104,7 +102,7 @@ export async function POST(request: Request) {
     await createPendingOrder({
       id: orderId,
       orderNumber,
-      clerkUserId: userId,
+      clerkUserId: viewer?.userId ?? null,
       email,
       totalCents: subtotalCents + shippingCents,
       items,
@@ -116,7 +114,7 @@ export async function POST(request: Request) {
         integration_identifier: "mercado_futbol_bogo_qxmtvprk",
         mode: "payment",
         customer_email: email,
-        client_reference_id: userId ?? undefined,
+        client_reference_id: viewer?.userId,
         line_items: buildCheckoutLineItems(items, promotion.freeQuantities),
         phone_number_collection: { enabled: true },
         shipping_address_collection: { allowed_countries: ["US"] },
@@ -148,7 +146,10 @@ export async function POST(request: Request) {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Checkout could not be started.";
-    const status = /configured|DATABASE_URL|STRIPE_SECRET_KEY/.test(message) ? 503 : 400;
-    return NextResponse.json({ error: message }, { status });
+    if (/configured|DATABASE_URL|STRIPE_SECRET_KEY/.test(message)) {
+      console.error("Checkout is not set up:", message);
+      return NextResponse.json({ error: "Checkout isn't open yet. Please check back soon." }, { status: 503 });
+    }
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

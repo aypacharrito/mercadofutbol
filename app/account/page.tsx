@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { auth, currentUser } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { orders as ordersTable } from "@/db/schema";
 import { listOrdersForUser, type OrderLine } from "@/lib/db";
+import { getViewer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "My Orders" };
 export const dynamic = "force-dynamic";
@@ -13,13 +13,13 @@ function statusLabel(status: string) {
 }
 
 export default async function AccountPage() {
-  const [{ userId }, user] = await Promise.all([auth(), currentUser()]);
-  if (!userId) redirect("/sign-in?redirect_url=/account");
+  const viewer = await getViewer();
+  if (!viewer) redirect("/sign-in?redirect_url=/account");
 
   let orders: (typeof ordersTable.$inferSelect)[] = [];
   let setupError = false;
   try {
-    orders = await listOrdersForUser(userId);
+    orders = await listOrdersForUser(viewer.userId);
   } catch {
     setupError = true;
   }
@@ -27,10 +27,10 @@ export default async function AccountPage() {
   return (
     <main className="account-page section-shell">
       <div className="account-heading">
-        <div><p className="eyebrow">CUSTOMER ACCOUNT</p><h1>My Orders</h1><p>Welcome back{user?.firstName ? `, ${user.firstName}` : ""}. View payment, fulfillment, and tracking status here.</p></div>
+        <div><p className="eyebrow">CUSTOMER ACCOUNT</p><h1>My Orders</h1><p>Welcome back{viewer.firstName ? `, ${viewer.firstName}` : ""}. View payment, fulfillment, and tracking status here.</p></div>
       </div>
       {setupError ? (
-        <div className="account-notice"><h2>Order tracking is ready for database connection.</h2><p>Connect Neon in Vercel and run the included migration to activate this page.</p></div>
+        <div className="account-notice"><h2>Your orders aren&apos;t available right now.</h2><p>Please check back soon.</p></div>
       ) : orders.length ? (
         <div className="order-list">
           {orders.map((order) => {

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { ClerkProvider } from "@clerk/nextjs";
+import { AccountProvider } from "@/components/account-provider";
 import { Analytics } from "@/components/analytics";
 import { AppShell } from "@/components/app-shell";
 import { SiteFooter } from "@/components/site-footer";
@@ -34,10 +34,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
-        <ClerkProvider>
+        <AccountProvider>
           <AppShell>{children}</AppShell>
           <SiteFooter />
-        </ClerkProvider>
+        </AccountProvider>
         <Analytics />
       </body>
     </html>

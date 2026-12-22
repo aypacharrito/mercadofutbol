@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
+import { useAccount } from "@/components/account-provider";
 import { trackCommerceEvent } from "@/lib/analytics";
 import { useCart } from "@/components/cart-provider";
 
@@ -19,11 +19,11 @@ export function CartDrawer() {
     removeItem,
     updateQuantity,
   } = useCart();
-  const { user } = useUser();
+  const account = useAccount();
   const [enteredEmail, setEnteredEmail] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const email = enteredEmail ?? user?.primaryEmailAddress?.emailAddress ?? "";
+  const email = enteredEmail ?? account.email;
 
   useEffect(() => {
     document.body.classList.toggle("drawer-open", isOpen);

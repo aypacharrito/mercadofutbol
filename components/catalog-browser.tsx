@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { ProductCard } from "@/components/product-card";
+import { searchable } from "@/lib/search";
 import type { Product } from "@/lib/catalog";
 
 type SortMode = "featured" | "az" | "brand";
@@ -10,6 +11,10 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
   const [query, setQuery] = useState("");
   const [brand, setBrand] = useState("All");
   const [sort, setSort] = useState<SortMode>("featured");
+  // The control answers at once; the grid catches up right behind it.
+  const shownQuery = useDeferredValue(query);
+  const shownBrand = useDeferredValue(brand);
+  const shownSort = useDeferredValue(sort);
 
   const brands = useMemo(() => {
     const available = new Set(products.map((product) => product.brand));
@@ -18,19 +23,19 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
   }, [products]);
 
   const visibleProducts = useMemo(() => {
-    const term = query.trim().toLowerCase();
+    const term = searchable(shownQuery);
     const filtered = products.filter((product) => {
-      const matchesBrand = brand === "All" || product.brand === brand;
-      const matchesQuery = !term || `${product.club} ${product.league} ${product.brand}`.toLowerCase().includes(term);
+      const matchesBrand = shownBrand === "All" || product.brand === shownBrand;
+      const matchesQuery = !term || searchable(`${product.club} ${product.league} ${product.brand}`).includes(term);
       return matchesBrand && matchesQuery;
     });
 
     return [...filtered].sort((a, b) => {
-      if (sort === "az") return a.club.localeCompare(b.club);
-      if (sort === "brand") return a.brand.localeCompare(b.brand) || a.club.localeCompare(b.club);
+      if (shownSort === "az") return a.club.localeCompare(b.club);
+      if (shownSort === "brand") return a.brand.localeCompare(b.brand) || a.club.localeCompare(b.club);
       return Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || a.club.localeCompare(b.club);
     });
-  }, [brand, products, query, sort]);
+  }, [products, shownBrand, shownQuery, shownSort]);
 
   return (
     <>
@@ -53,10 +58,10 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
           </select>
         </label>
       </div>
-      <div className="listing-tools"><span>{visibleProducts.length} teams</span><span>Home + Away grouped together</span></div>
+      <div className="listing-tools"><span>{visibleProducts.length} {visibleProducts.length === 1 ? "team" : "teams"}</span><span>Home + Away grouped together</span></div>
       {visibleProducts.length ? (
         <div className="product-grid">
-          {visibleProducts.map((product, index) => <ProductCard product={product} priority={index < 4} key={product.id} />)}
+          {visibleProducts.map((product, index) => <ProductCard product={product} priority={index < 2} key={product.id} />)}
         </div>
       ) : <div className="no-results"><h2>No teams found.</h2><p>Try a different team or brand.</p></div>}
     </>

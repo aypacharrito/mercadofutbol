@@ -14,7 +14,7 @@ export function HomeHero() {
       </div>
       <Link className="hero-product" href={`/products/${heroProduct.slug}`}>
         <span className="hero-sticker">FAN + PLAYER</span>
-        <ProductVisual product={heroProduct} priority />
+        <ProductVisual product={heroProduct} priority sizes="(max-width: 1100px) 100vw, 600px" />
         <div><span>{heroProduct.club}</span><strong>Home + Away</strong><b>Choose Fan or Player</b></div>
       </Link>
     </section>

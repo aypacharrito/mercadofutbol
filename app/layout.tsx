@@ -4,6 +4,7 @@ import { Analytics } from "@/components/analytics";
 import { AppShell } from "@/components/app-shell";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
+import "./finish.css";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://mercadofutbol.shop";
 
@@ -27,7 +28,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0d1714",
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b110f" },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

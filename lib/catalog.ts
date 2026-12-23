@@ -59,8 +59,6 @@ const brandByClub: Record<string, string> = {
 
 function listing({ id, club, kit, league, badge, tone, accent, image, playerImage, kind, season, featured, brand }: Listing): Product {
   const isNational = kind === "national";
-  const imageFile = image?.split("/").at(-1);
-  const playerCatalogImage = imageFile ? `/products-player/${imageFile}` : playerImage;
   return {
     id: `mf-${id}`,
     slug: `${id}-jersey`,
@@ -76,7 +74,7 @@ function listing({ id, club, kit, league, badge, tone, accent, image, playerImag
     accent,
     kit,
     image,
-    playerImage: playerCatalogImage,
+    playerImage,
     description: `${club} ${kit.toLowerCase()} jersey in Fan and Player versions, with optional name and number personalization.`,
     season: season ?? (isNational ? "2026" : "2026/27"),
     featured,
@@ -188,13 +186,13 @@ export const products: Product[] = [
   listing({ id: "real-madrid-home-2027", club: "Real Madrid", kit: "Home", league: "La Liga", badge: "RM", tone: "#f5f2e9", accent: "#c8b078", image: "/products-studio/real-madrid-home-2027.webp", playerImage: "/products-studio/real-madrid-home-2027-player.webp", kind: "club", featured: true }),
   listing({ id: "real-madrid-away-2027", club: "Real Madrid", kit: "Away", league: "La Liga", badge: "RM", tone: "#202f50", accent: "#d6bd78", image: "/products-studio/real-madrid-away-2027.webp", playerImage: "/products-studio/real-madrid-away-2027-player.webp", kind: "club" }),
   listing({ id: "barcelona-home-2027", club: "FC Barcelona", kit: "Home", league: "La Liga", badge: "FCB", tone: "#173a78", accent: "#9d173d", image: "/products-studio/barcelona-home-2027.webp", kind: "club", featured: true }),
-  listing({ id: "barcelona-away-2027", club: "FC Barcelona", kit: "Away", league: "La Liga", badge: "FCB", tone: "#f0e7cf", accent: "#173a78", image: "/products/yupoo-effe3eb610.webp", kind: "club" }),
+  listing({ id: "barcelona-away-2027", club: "FC Barcelona", kit: "Away", league: "La Liga", badge: "FCB", tone: "#f0e7cf", accent: "#173a78", image: "/products-catalog/barcelona-away-2027.webp", kind: "club" }),
   listing({ id: "arsenal-home-2027", club: "Arsenal", kit: "Home", league: "Premier League", badge: "AFC", tone: "#d71920", accent: "#ffffff", image: "/products-studio/arsenal-home-2027.webp", kind: "club", featured: true }),
-  listing({ id: "arsenal-away-2027", club: "Arsenal", kit: "Away", league: "Premier League", badge: "AFC", tone: "#202624", accent: "#ef3f4b", image: "/products/yupoo-e2567ce864.webp", kind: "club" }),
+  listing({ id: "arsenal-away-2027", club: "Arsenal", kit: "Away", league: "Premier League", badge: "AFC", tone: "#202624", accent: "#ef3f4b", image: "/products-catalog/arsenal-away-2027.webp", kind: "club" }),
   listing({ id: "manchester-city-home-2027", club: "Manchester City", kit: "Home", league: "Premier League", badge: "MC", tone: "#76bce3", accent: "#ffffff", image: "/products/yupoo-b6c31fe9.webp", kind: "club" }),
   listing({ id: "manchester-city-away-2027", club: "Manchester City", kit: "Away", league: "Premier League", badge: "MC", tone: "#151515", accent: "#76bce3", image: "/products/yupoo-56ebe9aa2b.webp", kind: "club" }),
   listing({ id: "manchester-united-home-2027", club: "Manchester United", kit: "Home", league: "Premier League", badge: "MU", tone: "#c70101", accent: "#ffffff", image: "/products/yupoo-aaa63632.webp", kind: "club" }),
-  listing({ id: "manchester-united-away-2027", club: "Manchester United", kit: "Away", league: "Premier League", badge: "MU", tone: "#f0f0ec", accent: "#c70101", image: "/products/yupoo-f304ebe1.webp", kind: "club" }),
+  listing({ id: "manchester-united-away-2027", club: "Manchester United", kit: "Away", league: "Premier League", badge: "MU", tone: "#f0f0ec", accent: "#c70101", image: "/products-catalog/manchester-united-away-2027.webp", kind: "club" }),
   listing({ id: "chelsea-home-2027", club: "Chelsea", kit: "Home", league: "Premier League", badge: "CFC", tone: "#034694", accent: "#ffffff", image: "/products/yupoo-595eeb8988.webp", kind: "club" }),
   listing({ id: "chelsea-away-2027", club: "Chelsea", kit: "Away", league: "Premier League", badge: "CFC", tone: "#111111", accent: "#d8b24c", image: "/products-studio/chelsea-away-2027.webp", playerImage: "/products-studio/chelsea-away-2027-player.webp", kind: "club" }),
   listing({ id: "chelsea-third-2027", club: "Chelsea", kit: "Third", league: "Premier League", badge: "CFC", tone: "#1d1d1d", accent: "#034694", image: "/products/yupoo-c8d7219715.webp", kind: "club" }),
@@ -202,9 +200,9 @@ export const products: Product[] = [
   listing({ id: "psg-away-2027", club: "Paris Saint-Germain", kit: "Away", league: "Ligue 1", badge: "PSG", tone: "#f1f1ee", accent: "#15244b", image: "/products/yupoo-9ff89360bc.webp", kind: "club" }),
   listing({ id: "bayern-home-2027", club: "Bayern Munich", kit: "Home", league: "Bundesliga", badge: "FCB", tone: "#d71920", accent: "#ffffff", image: "/products/yupoo-51f3e5d8.webp", kind: "club" }),
   listing({ id: "bayern-away-2027", club: "Bayern Munich", kit: "Away", league: "Bundesliga", badge: "FCB", tone: "#f0eee6", accent: "#d71920", image: "/products/yupoo-6a0eda8969.webp", kind: "club" }),
-  listing({ id: "dortmund-home-2027", club: "Borussia Dortmund", kit: "Home", league: "Bundesliga", badge: "BVB", tone: "#fdeb00", accent: "#111111", image: "/products/yupoo-e20ffa86.webp", kind: "club" }),
+  listing({ id: "dortmund-home-2027", club: "Borussia Dortmund", kit: "Home", league: "Bundesliga", badge: "BVB", tone: "#fdeb00", accent: "#111111", image: "/products-catalog/borussia-dortmund-home-2027.webp", kind: "club" }),
   listing({ id: "dortmund-away-2027", club: "Borussia Dortmund", kit: "Away", league: "Bundesliga", badge: "BVB", tone: "#111111", accent: "#fdeb00", image: "/products/yupoo-747495c7f1.webp", kind: "club" }),
-  listing({ id: "ac-milan-home-2027", club: "AC Milan", kit: "Home", league: "Serie A", badge: "ACM", tone: "#b3132b", accent: "#171717", image: "/products/yupoo-fa20335181.webp", kind: "club" }),
+  listing({ id: "ac-milan-home-2027", club: "AC Milan", kit: "Home", league: "Serie A", badge: "ACM", tone: "#b3132b", accent: "#171717", image: "/products-catalog/ac-milan-home-2027.webp", kind: "club" }),
   listing({ id: "ac-milan-away-2027", club: "AC Milan", kit: "Away", league: "Serie A", badge: "ACM", tone: "#efefe9", accent: "#b3132b", image: "/products/yupoo-bd47a78254.webp", kind: "club" }),
   listing({ id: "inter-milan-home-2027", club: "Inter Milan", kit: "Home", league: "Serie A", badge: "INT", tone: "#1f4c9c", accent: "#111111", image: "/products/yupoo-2437ab8bfc.webp", kind: "club" }),
   listing({ id: "inter-milan-away-2027", club: "Inter Milan", kit: "Away", league: "Serie A", badge: "INT", tone: "#f3f3ef", accent: "#1f4c9c", image: "/products/yupoo-9a5b81916f.webp", kind: "club" }),

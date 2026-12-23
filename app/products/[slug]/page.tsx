@@ -6,6 +6,10 @@ import { getProductBySlug, getProductVariants, catalogProducts } from "@/lib/cat
 
 type Props = { params: Promise<{ slug: string }> };
 
+export function generateStaticParams() {
+  return catalogProducts.map(({ slug }) => ({ slug }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = getProductBySlug(slug);
@@ -28,9 +32,9 @@ export default async function ProductPage({ params }: Props) {
     <main>
       <ProductPurchase product={product} variants={variants} />
       <section className="product-details section-shell">
-        <div><span>01</span><h3>Fan or Player</h3><p>Choose a relaxed everyday version or a closer athletic cut.</p></div>
-        <div><span>02</span><h3>Personalized</h3><p>Add an optional name and number directly from this page.</p></div>
-        <div><span>03</span><h3>Tracked</h3><p>Signed-in customers can see payment and shipping status in My Orders.</p></div>
+        <div><h3>Fan or Player</h3><p>Choose a relaxed everyday version or a closer athletic cut.</p></div>
+        <div><h3>Personalized</h3><p>Add an optional name and number directly from this page.</p></div>
+        <div><h3>Tracked</h3><p>Signed-in customers can see payment and shipping status in My Orders.</p></div>
       </section>
       <section className="section-shell related-products">
         <div className="section-title"><div><p className="eyebrow">YOU MAY ALSO LIKE</p><h2>More to wear.</h2></div></div>

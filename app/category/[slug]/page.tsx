@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CatalogBrowser } from "@/components/catalog-browser";
-import { getCategory, productsForCategory } from "@/lib/catalog";
+import { categoryDefinitions, getCategory, productsForCategory } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return categoryDefinitions.map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

@@ -16,28 +16,18 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="sale-marquee" role="region" aria-label="Buy one, get one free promotion">
-        <div className="sale-marquee-track" aria-hidden="true">
-          {[0, 1].map((group) => (
-            <div className="sale-marquee-group" key={group}>
-              <span>BUY 1, GET 1 FREE</span><b>NO CODE NEEDED</b>
-              <span>MIX ANY 2 JERSEYS</span><b>LOWER-PRICED JERSEY IS FREE</b>
-              <span>BUY 1, GET 1 FREE</span><b>APPLIED IN YOUR BAG</b>
-            </div>
-          ))}
-        </div>
-        <span className="sr-only">Buy one jersey and get the lower-priced second jersey free. The discount is automatic.</span>
-      </div>
+      <p className="deal-bar">Buy one jersey, get the lower-priced one free. No code needed.</p>
+      <div className="top-bar">
       <header className="site-header">
-        <button className="mobile-menu" type="button" onClick={() => setMenuOpen((value) => !value)} aria-expanded={menuOpen} aria-label="Open navigation">☰</button>
+        <button className="mobile-menu" type="button" onClick={() => setMenuOpen((value) => !value)} aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={menuOpen ? "M6 6l12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg></button>
         <Link className="brand" href="/">
-          <Image className="brand-logo" src="/brand/mercado-futbol-fireball.png" alt="" width={52} height={52} priority />
+          <Image className="brand-logo" src="/brand/mercado-futbol-fireball.webp" alt="" width={52} height={52} unoptimized priority />
           <span>MERCADO <b>FÚTBOL</b></span>
         </Link>
         <form className="header-search" action="/search">
           <label htmlFor="site-search">Search</label>
           <input id="site-search" name="q" placeholder="Search teams, leagues, or countries" />
-          <button type="submit" aria-label="Search">⌕</button>
+          <button type="submit" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg></button>
         </form>
         <div className="header-actions">
           {isSignedIn ? <Link href="/account">My Orders</Link> : <Link href="/sign-in">Sign In</Link>}
@@ -52,6 +42,7 @@ export function SiteHeader() {
           return <Link className={pathname === href ? "active" : ""} href={href} key={collection.slug} onClick={() => setMenuOpen(false)}>{collection.shortLabel}</Link>;
         })}
       </nav>
+      </div>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import test from "node:test";
 
 const source = await readFile(new URL("../lib/catalog.ts", import.meta.url), "utf8");
@@ -47,4 +48,19 @@ test("featured teams expose both Home and Away choices", () => {
     assert.match(source, new RegExp(`club: "${escaped}", kit: "Home"`));
     assert.match(source, new RegExp(`club: "${escaped}", kit: "Away"`));
   }
+});
+
+test("every jersey photo exists in every size the shop asks for", async () => {
+  const { products } = await import("../lib/catalog.ts");
+  const missing = products
+    .flatMap((product) => [product.image, product.playerImage])
+    .filter(Boolean)
+    .flatMap((photo) => [photo, `/sized/320${photo}`, `/sized/640${photo}`])
+    .filter((photo) => !existsSync(new URL(`../public${photo}`, import.meta.url)));
+  assert.deepEqual(missing, []);
+});
+
+test("search ignores accents", async () => {
+  const { searchable } = await import("../lib/search.ts");
+  assert.equal(searchable(" América "), "america");
 });

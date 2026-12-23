@@ -1,29 +1,20 @@
 "use client";
 
-import { ClerkProvider, UserButton, useUser } from "@clerk/nextjs";
-import { createContext, useContext, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import type { ReactNode } from "react";
+import { useAccount } from "@/components/account-context";
 import { accountsEnabled } from "@/lib/clerk";
 
-type Account = { isSignedIn: boolean; email: string };
+export { useAccount };
 
-const guest: Account = { isSignedIn: false, email: "" };
-const AccountContext = createContext<Account>(guest);
-
-function ClerkAccount({ children }: { children: ReactNode }) {
-  const { isSignedIn, user } = useUser();
-  const account = isSignedIn
-    ? { isSignedIn: true, email: user.primaryEmailAddress?.emailAddress ?? "" }
-    : guest;
-  return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>;
-}
+// Clerk is a large download, so guests only get it once accounts are switched on.
+const ClerkAccounts = dynamic(() => import("@/components/clerk-account").then((module) => module.ClerkAccounts));
+const UserButton = dynamic(() => import("@/components/clerk-account").then((module) => module.UserButton));
 
 /** Without Clerk's key everyone shops as a guest, so the store still works. */
 export function AccountProvider({ children }: { children: ReactNode }) {
-  if (!accountsEnabled) return children;
-  return <ClerkProvider><ClerkAccount>{children}</ClerkAccount></ClerkProvider>;
+  return accountsEnabled ? <ClerkAccounts>{children}</ClerkAccounts> : children;
 }
-
-export const useAccount = () => useContext(AccountContext);
 
 export function AccountButton() {
   const { isSignedIn } = useAccount();

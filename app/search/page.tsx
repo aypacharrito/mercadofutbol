@@ -1,13 +1,14 @@
 import { CatalogBrowser } from "@/components/catalog-browser";
 import { catalogProducts } from "@/lib/catalog";
+import { searchable } from "@/lib/search";
 
 type Props = { searchParams: Promise<{ q?: string }> };
 
 export default async function SearchPage({ searchParams }: Props) {
   const { q = "" } = await searchParams;
-  const term = q.trim().toLowerCase();
+  const term = searchable(q);
   const results = term
-    ? catalogProducts.filter((product) => `${product.club} ${product.name} ${product.league} ${product.brand} ${product.season}`.toLowerCase().includes(term))
+    ? catalogProducts.filter((product) => searchable(`${product.club} ${product.name} ${product.league} ${product.brand} ${product.season}`).includes(term))
     : catalogProducts;
   return (
     <main className="listing-page">

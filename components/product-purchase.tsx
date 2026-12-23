@@ -58,13 +58,13 @@ export function ProductPurchase({ product, variants }: { product: Product; varia
                 onClick={() => setSelectedId(variant.id)}
                 key={variant.id}
               >
-                <ProductVisual product={variant} version={version} />
+                <ProductVisual product={variant} version={version} sizes="92px" />
                 <span>{variant.kit}</span>
               </button>
             ))}
           </div>
           <div className="product-gallery-main">
-            <ProductVisual product={selectedProduct} version={version} showVersionLabel priority />
+            <ProductVisual product={selectedProduct} version={version} showVersionLabel priority sizes="(max-width: 820px) 100vw, 700px" />
             <div className="gallery-caption"><span>{selectedProduct.kit}</span><span>{version} version</span></div>
           </div>
         </div>

@@ -7,12 +7,14 @@ export function ProductVisual({
   className = "",
   version = "Fan",
   showVersionLabel = false,
+  sizes = "(max-width: 820px) 50vw, 320px",
 }: {
   product: Product;
   priority?: boolean;
   className?: string;
   version?: "Fan" | "Player";
   showVersionLabel?: boolean;
+  sizes?: string;
 }) {
   const selectedImage = version === "Player" ? (product.playerImage ?? product.image) : product.image;
 
@@ -25,9 +27,9 @@ export function ProductVisual({
           alt={`${product.club} ${product.kit} ${version} jersey`}
           fill
           priority={priority}
-          sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 33vw"
+          sizes={sizes}
         />
-        {showVersionLabel ? <span className="visual-version-label">{version} fit preview</span> : null}
+        {showVersionLabel ? <span className="visual-version-label">{version === "Player" && !product.playerImage ? "Fan version shown" : `${version} version`}</span> : null}
       </div>
     );
   }

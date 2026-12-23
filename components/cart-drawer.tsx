@@ -106,15 +106,19 @@ export function CartDrawer() {
         {items.length ? (
           <div className="drawer-checkout">
             <div className="subtotal"><span>Merchandise</span><strong>${(merchandiseSubtotalCents / 100).toFixed(2)} USD</strong></div>
-            <div className="subtotal promo-discount"><span>Buy 1, Get 1 Free</span><strong>−${(discountCents / 100).toFixed(2)} USD</strong></div>
-            <div className="subtotal promo-total"><span>Promotional subtotal</span><strong>${(subtotalCents / 100).toFixed(2)} USD</strong></div>
+            {discountCents > 0 ? (
+              <>
+                <div className="subtotal promo-discount"><span>Buy 1, Get 1 Free</span><strong>−${(discountCents / 100).toFixed(2)} USD</strong></div>
+                <div className="subtotal promo-total"><span>Subtotal</span><strong>${(subtotalCents / 100).toFixed(2)} USD</strong></div>
+              </>
+            ) : <p>Add one more jersey and the lower-priced one is free.</p>}
             <p>{subtotalCents >= 10000 ? "You unlocked free U.S. shipping." : `$${((10000 - subtotalCents) / 100).toFixed(2)} away from free shipping.`}</p>
             <label>Email for receipt and order access
               <input type="email" value={email} onChange={(event) => setEnteredEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" />
             </label>
             {error ? <p className="form-error">{error}</p> : null}
             <button className="checkout-button" type="button" onClick={checkout} disabled={loading}>
-              {loading ? "Opening secure checkout…" : "Claim deal & checkout"}
+              {loading ? "Opening secure checkout…" : "Checkout"}
             </button>
             <small>Payment is processed securely by Stripe. Orders reach the supplier only after payment confirmation.</small>
           </div>

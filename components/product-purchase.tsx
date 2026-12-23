@@ -45,8 +45,7 @@ export function ProductPurchase({ product, variants }: { product: Product; varia
     });
   }
 
-  return (
-    <section className="product-page">
+  const gallery = useMemo(() => (
       <div className="product-gallery">
         <div className="product-gallery-layout">
           <div className="product-gallery-thumbs" aria-label="Jersey styles">
@@ -69,6 +68,11 @@ export function ProductPurchase({ product, variants }: { product: Product; varia
           </div>
         </div>
       </div>
+  ), [selectedProduct, variants, version]);
+
+  return (
+    <section className="product-page">
+      {gallery}
       <div className="purchase-panel">
       <div className="purchase-heading">
         <span className="product-promo-pill">BUY 1, GET 1 FREE · AUTOMATIC</span>

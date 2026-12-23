@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AccountButton, useAccount } from "@/components/account-provider";
-import { collectionDefinitions } from "@/lib/collections";
 import { useCart } from "@/components/cart-provider";
 
-export function SiteHeader() {
+export type NavigationCollection = { slug: string; shortLabel: string };
+
+export function SiteHeader({ navigationCollections }: { navigationCollections: NavigationCollection[] }) {
   const { count, setIsOpen } = useCart();
   const { isSignedIn } = useAccount();
   const pathname = usePathname();
@@ -21,7 +22,7 @@ export function SiteHeader() {
       <header className="site-header">
         <button className="mobile-menu" type="button" onClick={() => setMenuOpen((value) => !value)} aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={menuOpen ? "M6 6l12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg></button>
         <Link className="brand" href="/">
-          <Image className="brand-logo" src="/brand/mercado-futbol-fireball.webp" alt="" width={52} height={52} unoptimized priority />
+          <Image className="brand-logo" src="/brand/mercado-futbol-fireball.webp" alt="" width={52} height={52} unoptimized loading="eager" />
           <span>MERCADO <b>FÚTBOL</b></span>
         </Link>
         <form className="header-search" action="/search">
@@ -37,7 +38,7 @@ export function SiteHeader() {
       </header>
       <nav className={`main-nav ${menuOpen ? "open" : ""}`} aria-label="Main navigation">
         <Link className={pathname === "/category/clubs" ? "active" : ""} href="/category/clubs" onClick={() => setMenuOpen(false)}>All Jerseys</Link>
-        {collectionDefinitions.map((collection) => {
+        {navigationCollections.map((collection) => {
           const href = `/collections/${collection.slug}`;
           return <Link className={pathname === href ? "active" : ""} href={href} key={collection.slug} onClick={() => setMenuOpen(false)}>{collection.shortLabel}</Link>;
         })}

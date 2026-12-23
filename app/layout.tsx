@@ -3,6 +3,7 @@ import { AccountProvider } from "@/components/account-provider";
 import { Analytics } from "@/components/analytics";
 import { AppShell } from "@/components/app-shell";
 import { SiteFooter } from "@/components/site-footer";
+import { collectionDefinitions } from "@/lib/collections";
 import "./globals.css";
 import "./finish.css";
 
@@ -35,12 +36,14 @@ export const viewport: Viewport = {
   ],
 };
 
+const navigationCollections = collectionDefinitions.map(({ slug, shortLabel }) => ({ slug, shortLabel }));
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body>
         <AccountProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell navigationCollections={navigationCollections}>{children}</AppShell>
           <SiteFooter />
         </AccountProvider>
         <Analytics />

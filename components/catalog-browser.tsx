@@ -22,20 +22,32 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
     return ["All", ...preferred.filter((item) => available.has(item)), ...[...available].filter((item) => !preferred.includes(item)).sort()];
   }, [products]);
 
-  const visibleProducts = useMemo(() => {
-    const term = searchable(shownQuery);
-    const filtered = products.filter((product) => {
-      const matchesBrand = shownBrand === "All" || product.brand === shownBrand;
-      const matchesQuery = !term || searchable(`${product.club} ${product.league} ${product.brand}`).includes(term);
-      return matchesBrand && matchesQuery;
-    });
-
-    return [...filtered].sort((a, b) => {
+  const sortedProducts = useMemo(() => {
+    return [...products].sort((a, b) => {
       if (shownSort === "az") return a.club.localeCompare(b.club);
       if (shownSort === "brand") return a.brand.localeCompare(b.brand) || a.club.localeCompare(b.club);
       return Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || a.club.localeCompare(b.club);
     });
-  }, [products, shownBrand, shownQuery, shownSort]);
+  }, [products, shownSort]);
+
+  const visibleProducts = useMemo(() => {
+    const term = searchable(shownQuery);
+    if (!term && shownBrand === "All") return sortedProducts;
+
+    return sortedProducts.filter((product) => {
+      const matchesBrand = shownBrand === "All" || product.brand === shownBrand;
+      return matchesBrand && (!term || searchable(`${product.club} ${product.league} ${product.brand}`).includes(term));
+    });
+  }, [sortedProducts, shownBrand, shownQuery]);
+
+  const productGrid = useMemo(() => {
+    const firstPhoto = visibleProducts.findIndex((product) => Boolean(product.image));
+    return (
+      <div className="product-grid">
+        {visibleProducts.map((product, index) => <ProductCard product={product} priority={index === 0 && firstPhoto === 0 || index === 1 && firstPhoto === 1} key={product.id} />)}
+      </div>
+    );
+  }, [visibleProducts]);
 
   return (
     <>
@@ -59,11 +71,7 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
         </label>
       </div>
       <div className="listing-tools"><span>{visibleProducts.length} {visibleProducts.length === 1 ? "team" : "teams"}</span><span>Home + Away grouped together</span></div>
-      {visibleProducts.length ? (
-        <div className="product-grid">
-          {visibleProducts.map((product, index) => <ProductCard product={product} priority={index < 2} key={product.id} />)}
-        </div>
-      ) : <div className="no-results"><h2>No teams found.</h2><p>Try a different team or brand.</p></div>}
+      {visibleProducts.length ? productGrid : <div className="no-results"><h2>No teams found.</h2><p>Try a different team or brand.</p></div>}
     </>
   );
 }
